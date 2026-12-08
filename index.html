@@ -16,7 +16,6 @@
         <link rel="stylesheet" href="css/qgis2web.css">
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
         <link rel="stylesheet" href="css/leaflet-measure.css">
-        <link rel="stylesheet" href="./custom_code/custom.css">
         <style>
         html, body, #map {
             width: 100%;
@@ -2601,27 +2600,47 @@
             return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
                 .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
         }
+        // Đọc thuộc tính theo tên, chấp nhận khác hoa/thường (soto, sothua, csdd)
+        function getProp(p, name) {
+            if (p[name] !== undefined) return p[name];
+            var low = name.toLowerCase();
+            for (var k in p) { if (k.toLowerCase() === low) return p[k]; }
+            return undefined;
+        }
         var parcelIndex = [];
         (function buildParcelIndex() {
-            var used = {};
+            var used = {}, sample = null;
             layer_Hintrngsdngt_3.eachLayer(function (lyr) {
                 var p = lyr.feature && lyr.feature.properties;
                 if (!p || typeof lyr.getBounds !== 'function') return;
-                var sothua = ppEmpty(p['sothua']) ? '' : String(p['sothua']).trim();
-                var csdd = ppEmpty(p['csdd']) ? '' : String(p['csdd']).replace(/\s+/g, ' ').trim();
+                if (!sample) sample = p;
+                var vSothua = getProp(p, 'sothua'), vSoto = getProp(p, 'soto'), vCsdd = getProp(p, 'csdd');
+                var sothua = ppEmpty(vSothua) ? '' : String(vSothua).trim();
+                var csdd = ppEmpty(vCsdd) ? '' : String(vCsdd).replace(/\s+/g, ' ').trim();
                 if (!sothua && !csdd) return;
                 var shown = csdd.length > 70 ? csdd.slice(0, 70) + '…' : csdd;
                 var label = ('Thửa ' + (sothua || '?') +
-                             (ppEmpty(p['soto']) ? '' : ' (tờ ' + String(p['soto']).trim() + ')') +
+                             (ppEmpty(vSoto) ? '' : ' (tờ ' + String(vSoto).trim() + ')') +
                              (shown ? ' – ' + shown : '')).replace(/[<>&]/g, ' ');
                 var key = label, n = 2;
                 while (used[key]) { key = label + ' [' + (n++) + ']'; }
                 used[key] = true;
                 parcelIndex.push({key: key, layer: lyr, sothua: normVN(sothua), csdd: normVN(csdd)});
             });
+            // Nhật ký kiểm tra (mở F12 > Console để xem)
+            console.info('[Tìm kiếm thửa đất] Đã lập chỉ mục ' + parcelIndex.length + ' thửa từ lớp Hiện trạng sử dụng đất');
+            if (!parcelIndex.length) {
+                console.warn('[Tìm kiếm thửa đất] Không đọc được sothua/csdd. Các trường có trong dữ liệu:',
+                             sample ? Object.keys(sample) : '(lớp không có đối tượng)');
+            }
         })();
 
-        function parcelSource(text, callResponse) {
+        // Thư viện Leaflet-Search 3.x gọi sourceData(self, text, callback); bản 2.x gọi (text, callback).
+        // Lấy 2 đối số cuối nên chạy đúng ở cả hai.
+        function parcelSource() {
+            var args = Array.prototype.slice.call(arguments);
+            var callResponse = args.pop();
+            var text = args.pop();
             var q = normVN(text), hits = [];
             if (q) {
                 parcelIndex.forEach(function (r) {
@@ -2656,14 +2675,15 @@
             var parcelSearch = new L.Control.Search({
                 position: 'topleft',
                 sourceData: parcelSource,
-                formatData: function (json) { return json; },
+                // 3.x: formatData(self, data); 2.x: formatData(data) -> luôn trả về đối số cuối
+                formatData: function () { return arguments[arguments.length - 1]; },
                 filterData: function (text, records) { return records; },
                 moveToLocation: function () {},          // việc phóng tới thửa do bộ xử lý bên dưới đảm nhiệm
                 marker: false,
                 initial: false,
                 autoType: false,
                 minLength: 1,
-                delayType: 250,
+                delayType: 150,
                 tooltipLimit: 40,
                 firstTipSubmit: true,
                 tipAutoSubmit: true,
@@ -2688,6 +2708,8 @@
                     style: {color: '#00c2ff', weight: 4, opacity: 1, fill: false}
                 }).addTo(map);
             });
+        } else {
+            console.warn('[Tìm kiếm thửa đất] Chưa tải được thư viện Leaflet-Search (kiểm tra kết nối mạng).');
         }
         // ===== Chú giải: bung / thu theo từng lớp =====
         function wrapLegend(html, open) {
