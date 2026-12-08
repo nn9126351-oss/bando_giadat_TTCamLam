@@ -74,8 +74,7 @@ html, body, #map {
 .leaflet-bar,
 .leaflet-control-layers,
 .leaflet-control-search,
-.leaflet-control-measure,
-.leaflet-photon {
+.leaflet-control-measure {
     background: var(--qg-glass) !important;
     -webkit-backdrop-filter: blur(12px) saturate(160%);
     backdrop-filter: blur(12px) saturate(160%);
@@ -278,101 +277,133 @@ html, body, #map {
     border-bottom: 2px solid var(--qg-primary-soft);
 }
 
-/* ---------- 7. Ô TÌM KIẾM (Photon + Leaflet-Search) ---------- */
-.leaflet-container .leaflet-control-search,
-.leaflet-photon {
+/* ---------- 7. THANH TÌM KIẾM THỬA ĐẤT (Leaflet Control Search) ---------- */
+.leaflet-control-search {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: nowrap;
+    box-sizing: border-box;
+    width: auto !important;
+    max-width: calc(100vw - 76px);
+    height: var(--qg-btn);
+    padding: 0 !important;
+    overflow: visible !important;
     border-radius: var(--qg-radius) !important;
 }
-.leaflet-control-search .search-button,
-#gcd-button-control {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-sizing: border-box;
+.leaflet-control-search .search-button {
+    order: 0;
+    float: none !important;
+    flex: none;
+    position: static !important;
+    display: block;
     width: var(--qg-btn) !important;
     height: var(--qg-btn) !important;
-    font-size: 15px !important;
-    text-align: center !important;
-    line-height: var(--qg-btn) !important;
-    background-color: transparent !important;
-    background-image: none !important;
-    color: var(--qg-primary) !important;
+    margin: 0 !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a58a8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / 18px 18px no-repeat !important;
+    border: none !important;
     border-radius: var(--qg-radius) !important;
     cursor: pointer;
-    transition: background-color .15s ease, color .15s ease;
+    transition: background-color .15s ease;
 }
-.leaflet-control-search .search-button:hover,
-#gcd-button-control:hover {
-    background-color: var(--qg-primary) !important;
-    color: #fff !important;
+.leaflet-control-search .search-button:hover {
+    background-color: rgba(10, 88, 168, 0.10) !important;
 }
-.leaflet-control-search .search-button:hover::before,
-#gcd-button-control:hover::before {
-    color: #fff !important;
-}
-.search-button.fa.fa-binoculars {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-.leaflet-control-search .search-input,
-.leaflet-photon input,
-.leaflet-photon .photon-input {
+.leaflet-control-search .search-input {
+    order: 1;
+    float: none !important;
+    flex: 1 1 auto;
     box-sizing: border-box;
-    height: var(--qg-btn) !important;
-    margin: 0 !important;
-    padding: 0 12px;
+    width: min(260px, calc(100vw - 170px)) !important;
+    height: calc(var(--qg-btn) - 10px) !important;
+    margin: 0 4px 0 0 !important;
+    padding: 0 12px !important;
     font-family: var(--qg-font);
     font-size: 14px;
     color: var(--qg-text);
-    background: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.70) !important;
     border: none !important;
-    border-radius: var(--qg-radius-sm);
+    border-radius: 10px !important;
     outline: none;
     box-shadow: none;
 }
-.leaflet-control-search .search-input:focus,
-.leaflet-photon input:focus,
-.leaflet-photon .photon-input:focus {
-    background: #fff;
+.leaflet-control-search .search-input:focus {
+    background: #fff !important;
     box-shadow: inset 0 0 0 2px var(--qg-primary-light);
 }
 .leaflet-control-search .search-cancel {
-    margin-top: 6px;
+    order: 2;
+    float: none !important;
+    flex: none;
+    position: static !important;
+    width: 28px;
+    height: 28px;
+    margin: 0 5px 0 0 !important;
+    font-size: 16px;
+    line-height: 28px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--qg-muted) !important;
+    background: none !important;
+    border-radius: 50%;
+}
+.leaflet-control-search .search-cancel:hover {
+    background: var(--qg-primary-soft) !important;
 }
 
 /* Danh sách gợi ý */
-.leaflet-control-search .search-tooltip,
-.leaflet-photon .photon-autocomplete,
-.leaflet-photon ul {
-    margin-top: 6px;
-    padding: 4px;
+.leaflet-control-search .search-tooltip {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-height: min(320px, 45vh);
+    margin: 0 !important;
+    padding: 4px !important;
+    overflow-y: auto;
+    list-style: none;
     background: var(--qg-glass-strong) !important;
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    border-radius: var(--qg-radius-sm);
+    border: 1px solid var(--qg-glass-border) !important;
+    border-radius: var(--qg-radius);
     box-shadow: var(--qg-shadow);
-    list-style: none;
-    max-height: 40vh;
     scrollbar-width: thin;
 }
-.leaflet-control-search .search-tip,
-.leaflet-photon li {
-    margin: 1px 0;
-    padding: 7px 10px;
+.leaflet-control-search .search-tip {
+    display: block;
+    margin: 1px 0 !important;
+    padding: 8px 10px !important;
     font-family: var(--qg-font);
     font-size: 13px !important;
+    line-height: 1.35;
     color: var(--qg-text) !important;
-    background-color: transparent !important;
-    border-radius: 8px;
+    word-break: break-word;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 9px;
     cursor: pointer;
 }
 .leaflet-control-search .search-tip:hover,
-.leaflet-control-search .search-tip-select,
-.leaflet-photon li:hover,
-.leaflet-photon li.on {
-    background-color: var(--qg-primary-soft) !important;
+.leaflet-control-search .search-tip-select {
+    background: var(--qg-primary-soft) !important;
     color: var(--qg-primary-dark) !important;
+}
+.leaflet-control-search .search-alert {
+    position: absolute !important;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    font-family: var(--qg-font);
+    font-size: 12.5px !important;
+    font-weight: 600;
+    color: #b42318 !important;
+    background: #fff1f0 !important;
+    border-radius: 10px;
+    box-shadow: var(--qg-shadow);
 }
 
 /* ---------- 8. BẢNG LỚP BẢN ĐỒ & CHÚ GIẢI (Layers control) ---------- */
@@ -483,39 +514,68 @@ html, body, #map {
     vertical-align: middle;
 }
 
-/* Chú giải loại đất */
+/* Chú giải: mỗi lớp có nút "Chú giải" để bung / thu danh sách */
 .lg-title {
     font-weight: 600;
 }
-.lg-list {
-    display: block;
-    margin: 6px 0 2px 4px;
+.lg-toggle {
+    margin-left: 8px;
+    padding: 1px 10px;
+    font: 600 11.5px var(--qg-font);
+    color: var(--qg-primary);
+    background: var(--qg-primary-soft);
+    border: 1px solid rgba(10, 88, 168, .25);
+    border-radius: 999px;
+    cursor: pointer;
+}
+.lg-toggle:hover {
+    background: #d9e9f8;
+}
+.lg-toggle::after {
+    content: " \25BE";
+}
+.lg-open .lg-toggle::after {
+    content: " \25B4";
+}
+.lg-body {
+    display: none;
+    max-height: min(260px, 36vh);
+    margin: 6px 0 2px 2px;
     padding: 4px 8px;
+    overflow-y: auto;
     background: rgba(234, 243, 252, 0.7);
     border-radius: var(--qg-radius-sm);
+    scrollbar-width: thin;
 }
-.lg-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 2.5px 0;
+.lg-open .lg-body {
+    display: block;
+}
+.lg-body table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.lg-body td {
+    padding: 2px 6px 2px 0;
     font-size: 12.5px;
     line-height: 1.35;
+    vertical-align: middle;
 }
-.lg-item img {
-    flex: none;
+.lg-body td:first-child {
+    width: 28px;
+}
+.lg-body img {
+    display: block;
     max-width: 24px;
     max-height: 20px;
 }
 .lg-code {
-    flex: none;
-    min-width: 60px;
+    margin-right: 6px;
     font-weight: 700;
     color: var(--qg-primary-dark);
 }
 .lg-name {
-    color: var(--qg-muted);
     font-size: 12px;
+    color: var(--qg-muted);
 }
 
 /* ---------- 9. BẢNG THÔNG TIN THỬA ĐẤT (Popup dạng thẻ) ---------- */
@@ -831,7 +891,6 @@ html, body, #map {
     .abstract,
     .leaflet-bar a,
     .leaflet-control-search .search-button,
-    #gcd-button-control,
     .map-title .mt-chev {
         transition: none;
     }
