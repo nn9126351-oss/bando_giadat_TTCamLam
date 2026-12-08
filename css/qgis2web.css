@@ -1,0 +1,841 @@
+/* ==========================================================================
+   qgis2web.css – Cổng tra cứu giá đất (Leaflet)
+   Phong cách: Glassmorphism trắng kính mờ + xanh navy hành chính công
+   Giữ nguyên tên class / id của Leaflet & qgis2web.
+   ========================================================================== */
+
+/* ---------- 1. Biến màu & thông số dùng chung ---------- */
+:root {
+    --qg-navy:          #0a2a5e;
+    --qg-navy-2:        #0d3f85;
+    --qg-primary:       #0a58a8;
+    --qg-primary-light: #1579d1;
+    --qg-primary-dark:  #073b73;
+    --qg-sky:           #9fd0ff;
+    --qg-primary-soft:  #eaf3fc;
+    --qg-text:          #1f2d3d;
+    --qg-muted:         #5b6b7e;
+    --qg-line:          #e3ebf4;
+    --qg-glass:         rgba(255, 255, 255, 0.78);
+    --qg-glass-strong:  rgba(255, 255, 255, 0.95);
+    --qg-glass-border:  rgba(255, 255, 255, 0.70);
+    --qg-shadow:        0 8px 24px rgba(7, 59, 115, 0.18), 0 2px 6px rgba(7, 59, 115, 0.10);
+    --qg-radius:        14px;
+    --qg-radius-sm:     10px;
+    --qg-btn:           38px;
+    --qg-font:          "Be Vietnam Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+/* Trình duyệt không hỗ trợ backdrop-filter -> nền đặc hơn cho dễ đọc */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+        --qg-glass: rgba(255, 255, 255, 0.96);
+    }
+}
+
+/* ---------- 2. Nền bản đồ & bố cục cơ bản ---------- */
+#map {
+    background-color: #dfe7f0;          /* nền xám xanh nhạt khi ô nền chưa tải kịp */
+}
+html, body, #map {
+    overflow: hidden;
+}
+.col9 {
+    height: 100% !important;
+}
+.col3 {
+    height: 100%;
+    overflow: auto;
+}
+.leaflet-container {
+    font-family: var(--qg-font);
+    color: var(--qg-text);
+}
+.leaflet-overlay-pane {
+    z-index: 550;
+}
+.leaflet-popup-pane {
+    z-index: 700;
+}
+.leaflet-marker-icon {
+    white-space: nowrap;
+}
+.fa, .fas, .far, .fab {
+    color: var(--qg-primary) !important;
+}
+
+/* ---------- 3. Khối "kính mờ" chung cho mọi control ---------- */
+.leaflet-control {
+    box-shadow: var(--qg-shadow) !important;
+    border-radius: var(--qg-radius);
+}
+.abstract,
+.abstractUncollapsed,
+.leaflet-bar,
+.leaflet-control-layers,
+.leaflet-control-search,
+.leaflet-control-measure,
+.leaflet-photon {
+    background: var(--qg-glass) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid var(--qg-glass-border) !important;
+    color: var(--qg-text) !important;
+}
+
+/* Viền focus rõ ràng cho người dùng bàn phím */
+.leaflet-container a:focus-visible,
+.leaflet-container button:focus-visible,
+.leaflet-container input:focus-visible,
+.map-title:focus-visible {
+    outline: 2px solid var(--qg-primary-light);
+    outline-offset: 2px;
+}
+
+/* ---------- 4. THẺ TIÊU ĐỀ (góc trên bên trái) ---------- */
+.info.map-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(540px, calc(100vw - 76px));   /* chừa chỗ cho nút bên phải */
+    padding: 10px 20px 10px 10px;
+    font-family: var(--qg-font);
+    color: #fff !important;
+    background: linear-gradient(135deg, rgba(8, 34, 78, 0.96) 0%, rgba(13, 63, 133, 0.93) 100%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid rgba(130, 195, 255, 0.60) !important;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(7, 35, 80, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+.map-title .mt-badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    color: var(--qg-sky);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 13px;
+}
+.map-title .mt-text {
+    min-width: 0;
+}
+.map-title .mt-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.1px;
+    color: #fff;
+}
+.map-title .mt-sub {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.80);
+}
+.map-title .mt-chev {
+    display: none;
+    flex: none;
+    margin-left: auto;
+    color: rgba(255, 255, 255, 0.75);
+    transition: transform .2s ease;
+}
+
+/* ---------- 5. BẢNG HƯỚNG DẪN (Abstract) ---------- */
+/* Trạng thái thu gọn: nút tròn chữ "i" */
+.abstract {
+    box-sizing: border-box;
+    width: var(--qg-btn) !important;
+    height: var(--qg-btn) !important;
+    line-height: calc(var(--qg-btn) - 2px) !important;
+    text-align: center !important;
+    text-indent: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--qg-primary) !important;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .2s ease;
+}
+.abstract:hover {
+    background: var(--qg-primary) !important;
+    color: #fff !important;
+    transform: scale(1.06);
+}
+
+/* Trạng thái mở rộng: thẻ nội dung */
+.abstractUncollapsed {
+    box-sizing: border-box;
+    width: min(400px, calc(100vw - 70px));
+    max-width: calc(100vw - 70px);
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    padding: 14px 16px;
+    font-family: var(--qg-font);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: left;
+    border-radius: var(--qg-radius);
+    border-top: 4px solid var(--qg-primary) !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 88, 168, .35) transparent;
+}
+
+/* ---------- 6. NÚT PHÓNG TO / THU NHỎ, ĐỊNH VỊ GPS, ĐO ĐẠC ---------- */
+.leaflet-bar,
+.leaflet-touch .leaflet-bar,
+.leaflet-control-measure,
+.leaflet-control-locate {
+    border-radius: var(--qg-radius) !important;
+    overflow: hidden;
+}
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a,
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out,
+.leaflet-control-locate a,
+.leaflet-touch .leaflet-control-locate a {
+    width: var(--qg-btn) !important;
+    height: var(--qg-btn) !important;
+    line-height: var(--qg-btn) !important;
+    background-color: transparent !important;
+    color: var(--qg-primary) !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--qg-line) !important;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color .15s ease, color .15s ease;
+}
+.leaflet-bar a:last-child {
+    border-bottom: none !important;
+}
+.leaflet-bar a:hover,
+.leaflet-control-locate a:hover {
+    background-color: var(--qg-primary) !important;
+    color: #fff !important;
+}
+.leaflet-bar a:hover .fa,
+.leaflet-control-locate a:hover .fa,
+.leaflet-control-locate a:hover span {
+    color: #fff !important;
+}
+.leaflet-bar a.leaflet-disabled {
+    background-color: transparent !important;
+    color: #aab6c4 !important;
+    cursor: default;
+}
+.leaflet-control-locate a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+/* Nút đo đạc (leaflet-measure) */
+.leaflet-touch .leaflet-control-measure .leaflet-control-measure-toggle,
+.leaflet-touch .leaflet-control-measure .leaflet-control-measure-toggle:hover,
+.leaflet-control-measure .leaflet-control-measure-toggle {
+    width: var(--qg-btn) !important;
+    height: var(--qg-btn) !important;
+    line-height: var(--qg-btn) !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    color: var(--qg-primary) !important;
+    font-size: 15px;
+    text-align: center;
+    text-indent: 0%;
+}
+.leaflet-control-measure .leaflet-control-measure-toggle:hover {
+    background-color: var(--qg-primary) !important;
+    color: #fff !important;
+}
+.leaflet-control-measure .leaflet-control {
+    width: var(--qg-btn) !important;
+    height: var(--qg-btn) !important;
+}
+.leaflet-control-measure .leaflet-control-measure-interaction {
+    background-color: transparent !important;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--qg-text) !important;
+}
+.leaflet-control-measure h3 {
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    font-size: 14px;
+    color: var(--qg-primary-dark);
+    border-bottom: 2px solid var(--qg-primary-soft);
+}
+
+/* ---------- 7. Ô TÌM KIẾM (Photon + Leaflet-Search) ---------- */
+.leaflet-container .leaflet-control-search,
+.leaflet-photon {
+    border-radius: var(--qg-radius) !important;
+}
+.leaflet-control-search .search-button,
+#gcd-button-control {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: var(--qg-btn) !important;
+    height: var(--qg-btn) !important;
+    font-size: 15px !important;
+    text-align: center !important;
+    line-height: var(--qg-btn) !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: var(--qg-primary) !important;
+    border-radius: var(--qg-radius) !important;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+.leaflet-control-search .search-button:hover,
+#gcd-button-control:hover {
+    background-color: var(--qg-primary) !important;
+    color: #fff !important;
+}
+.leaflet-control-search .search-button:hover::before,
+#gcd-button-control:hover::before {
+    color: #fff !important;
+}
+.search-button.fa.fa-binoculars {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.leaflet-control-search .search-input,
+.leaflet-photon input,
+.leaflet-photon .photon-input {
+    box-sizing: border-box;
+    height: var(--qg-btn) !important;
+    margin: 0 !important;
+    padding: 0 12px;
+    font-family: var(--qg-font);
+    font-size: 14px;
+    color: var(--qg-text);
+    background: rgba(255, 255, 255, 0.65);
+    border: none !important;
+    border-radius: var(--qg-radius-sm);
+    outline: none;
+    box-shadow: none;
+}
+.leaflet-control-search .search-input:focus,
+.leaflet-photon input:focus,
+.leaflet-photon .photon-input:focus {
+    background: #fff;
+    box-shadow: inset 0 0 0 2px var(--qg-primary-light);
+}
+.leaflet-control-search .search-cancel {
+    margin-top: 6px;
+}
+
+/* Danh sách gợi ý */
+.leaflet-control-search .search-tooltip,
+.leaflet-photon .photon-autocomplete,
+.leaflet-photon ul {
+    margin-top: 6px;
+    padding: 4px;
+    background: var(--qg-glass-strong) !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-radius: var(--qg-radius-sm);
+    box-shadow: var(--qg-shadow);
+    list-style: none;
+    max-height: 40vh;
+    scrollbar-width: thin;
+}
+.leaflet-control-search .search-tip,
+.leaflet-photon li {
+    margin: 1px 0;
+    padding: 7px 10px;
+    font-family: var(--qg-font);
+    font-size: 13px !important;
+    color: var(--qg-text) !important;
+    background-color: transparent !important;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.leaflet-control-search .search-tip:hover,
+.leaflet-control-search .search-tip-select,
+.leaflet-photon li:hover,
+.leaflet-photon li.on {
+    background-color: var(--qg-primary-soft) !important;
+    color: var(--qg-primary-dark) !important;
+}
+
+/* ---------- 8. BẢNG LỚP BẢN ĐỒ & CHÚ GIẢI (Layers control) ---------- */
+.leaflet-control-layers {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--qg-radius) !important;
+    font-family: var(--qg-font);
+    font-size: 13px;
+    color: var(--qg-text) !important;
+}
+
+/* Nút thu gọn (biểu tượng xếp lớp) */
+.leaflet-control-layers-toggle,
+.leaflet-touch .leaflet-control-layers-toggle {
+    width: var(--qg-btn);
+    height: var(--qg-btn);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a58a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5-9-5z'/%3E%3Cpath d='m3 12 9 5 9-5'/%3E%3Cpath d='m3 16 9 5 9-5'/%3E%3C/svg%3E");
+    background-size: 21px 21px;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: var(--qg-radius);
+}
+
+/* Nút này ẩn khi bảng đang mở */
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+    display: none;
+}
+
+/* Trạng thái mở: thẻ có tiêu đề navy + vùng cuộn bên trong */
+.leaflet-control-layers-expanded {
+    box-sizing: border-box;
+    width: min(330px, calc(100vw - 24px));
+    padding: 0 !important;
+}
+.leaflet-control-layers-expanded::before {
+    content: "Lớp bản đồ";
+    display: block;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--qg-navy), var(--qg-navy-2));
+}
+
+/* Vùng nội dung: tối đa ~60% chiều cao màn hình, cuộn mượt */
+.leaflet-control-layers-list {
+    box-sizing: border-box;
+    max-height: 60vh;
+    max-height: 60dvh;
+    padding: 2px 14px 12px;
+    overflow-x: hidden;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 88, 168, .40) transparent;
+}
+.leaflet-control-layers-list::-webkit-scrollbar {
+    width: 6px;
+}
+.leaflet-control-layers-list::-webkit-scrollbar-thumb {
+    background: rgba(10, 88, 168, .35);
+    border-radius: 6px;
+}
+.leaflet-control-layers-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(10, 88, 168, .6);
+}
+.leaflet-control-layers-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Tiêu đề nhóm: Bản đồ nền / Lớp dữ liệu */
+.leaflet-control-layers-base::before,
+.leaflet-control-layers-overlays::before {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--qg-primary);
+}
+.leaflet-control-layers-base::before {
+    content: "Bản đồ nền";
+}
+.leaflet-control-layers-overlays::before {
+    content: "Lớp dữ liệu";
+}
+.leaflet-control-layers-separator {
+    margin: 8px -14px;
+    border-top: 1px solid var(--qg-line);
+}
+.leaflet-control-layers label {
+    color: var(--qg-text);
+    line-height: 1.45;
+}
+.leaflet-control-layers-base label {
+    display: block;
+    padding: 3px 0;
+}
+.leaflet-control-layers input[type="radio"],
+.leaflet-control-layers input[type="checkbox"] {
+    accent-color: var(--qg-primary);
+}
+.leaflet-control-layers-list img {
+    vertical-align: middle;
+}
+
+/* Chú giải loại đất */
+.lg-title {
+    font-weight: 600;
+}
+.lg-list {
+    display: block;
+    margin: 6px 0 2px 4px;
+    padding: 4px 8px;
+    background: rgba(234, 243, 252, 0.7);
+    border-radius: var(--qg-radius-sm);
+}
+.lg-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2.5px 0;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+.lg-item img {
+    flex: none;
+    max-width: 24px;
+    max-height: 20px;
+}
+.lg-code {
+    flex: none;
+    min-width: 60px;
+    font-weight: 700;
+    color: var(--qg-primary-dark);
+}
+.lg-name {
+    color: var(--qg-muted);
+    font-size: 12px;
+}
+
+/* ---------- 9. BẢNG THÔNG TIN THỬA ĐẤT (Popup dạng thẻ) ---------- */
+.leaflet-popup-content-wrapper {
+    padding: 0;
+    overflow: hidden;
+    color: var(--qg-text);
+    background: var(--qg-glass-strong);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-radius: 18px;
+    box-shadow: 0 14px 36px rgba(7, 59, 115, 0.30), 0 2px 8px rgba(7, 59, 115, 0.12);
+}
+.leaflet-popup-tip {
+    background: var(--qg-glass-strong);
+    box-shadow: 0 4px 10px rgba(7, 59, 115, 0.18);
+}
+.leaflet-popup-scrolled {
+    border-bottom: unset !important;
+    border-top: unset !important;
+}
+.leaflet-popup-content {
+    margin: 0;
+    font-family: var(--qg-font);
+    font-size: 13.5px;
+    line-height: 1.45;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 88, 168, .35) transparent;
+}
+.leaflet-popup-content.media {
+    width: auto !important;
+    height: auto !important;
+    overflow: auto;
+}
+.leaflet-popup-content p {
+    margin: 0;
+}
+.leaflet-popup-content a {
+    color: var(--qg-primary-light) !important;
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+}
+
+/* Đầu thẻ: tiêu đề xanh đậm, dính trên cùng khi cuộn */
+.pp-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 14px 48px 13px 16px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--qg-navy) 0%, var(--qg-primary) 100%);
+}
+.pp-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #fff;
+}
+.pp-sub {
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.80);
+}
+.pp-chip {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 999px;
+}
+
+/* Thân thẻ */
+.pp-body {
+    padding: 2px 0 10px;
+}
+.pp-sec {
+    padding: 10px 16px 0;
+}
+.pp-sec-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--qg-primary);
+}
+.pp-sec-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--qg-line);
+}
+
+/* Hàng dữ liệu: nhãn trái – giá trị phải, thẳng hàng */
+.pp-row {
+    display: grid;
+    grid-template-columns: minmax(84px, 40%) 1fr;
+    column-gap: 12px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--qg-line);
+}
+.pp-row:last-child {
+    border-bottom: none;
+}
+.pp-k {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--qg-muted);
+}
+.pp-v {
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+}
+.pp-note {
+    margin: 6px 0 2px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--qg-muted);
+    background: var(--qg-primary-soft);
+    border-radius: var(--qg-radius-sm);
+}
+
+/* Nhóm giá theo loại đất */
+.pp-group {
+    margin: 8px 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--qg-line);
+    border-radius: 12px;
+}
+.pp-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 7px 12px;
+    background: var(--qg-primary-soft);
+    border-bottom: 1px solid var(--qg-line);
+}
+.pp-code {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--qg-primary-dark);
+}
+.pp-name {
+    font-size: 12px;
+    color: var(--qg-muted);
+}
+.pp-group .pp-row {
+    padding: 6px 12px;
+}
+.pp-row--price {
+    background: linear-gradient(90deg, rgba(10, 88, 168, .08), rgba(10, 88, 168, .03));
+}
+.pp-row--price .pp-k {
+    font-weight: 600;
+    color: var(--qg-primary-dark);
+}
+.pp-row--price .pp-v {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--qg-primary);
+}
+
+/* Nút đóng popup */
+.leaflet-container a.leaflet-popup-close-button {
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font: 18px/25px var(--qg-font);
+    text-align: center;
+    color: #fff !important;
+    background: rgba(255, 255, 255, .20);
+    border: none;
+    border-radius: 50%;
+    transition: background-color .15s ease;
+}
+.leaflet-container a.leaflet-popup-close-button:hover {
+    background: rgba(255, 255, 255, .38);
+    color: #fff !important;
+}
+
+/* Tooltip nhãn (giữ nguyên) */
+.leaflet-tooltip {
+    background: none;
+    box-shadow: none;
+    border: none;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+    border: 0px;
+}
+
+/* ---------- 10. Chú thích bản quyền & thước tỷ lệ ---------- */
+.leaflet-control-attribution.leaflet-control {
+    max-width: 70vw;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--qg-muted) !important;
+    background: rgba(255, 255, 255, 0.70) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-radius: 10px 0 0 0;
+    box-shadow: none !important;
+}
+.leaflet-control-attribution a {
+    color: #0078A8 !important;
+}
+.leaflet-control-scale-line {
+    border: 2px solid var(--qg-primary) !important;
+    border-top: none !important;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--qg-text) !important;
+    font-size: 11px;
+    border-radius: 0 0 6px 6px;
+}
+
+/* ---------- 11. ĐIỆN THOẠI / MÁY TÍNH BẢNG ---------- */
+@media (max-width: 768px) {
+    .abstractUncollapsed {
+        width: calc(100vw - 80px);
+        max-width: calc(100vw - 80px);
+    }
+}
+
+@media (max-width: 600px) {
+    /* Tiêu đề tự thu gọn: chỉ còn 1 dòng, chạm vào để xem đầy đủ */
+    .info.map-title {
+        gap: 9px;
+        max-width: calc(100vw - 72px);
+        padding: 7px 12px 7px 7px;
+        border-radius: 15px;
+        cursor: pointer;
+    }
+    .map-title .mt-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+    }
+    .map-title .mt-badge svg {
+        width: 18px;
+        height: 18px;
+    }
+    .map-title .mt-title {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .map-title .mt-sub {
+        display: none;
+        font-size: 12px;
+    }
+    .map-title .mt-chev {
+        display: block;
+    }
+    .info.map-title.is-open .mt-title {
+        white-space: normal;
+    }
+    .info.map-title.is-open .mt-sub {
+        display: block;
+    }
+    .info.map-title.is-open .mt-chev {
+        transform: rotate(180deg);
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --qg-btn: 40px;             /* nút to hơn, dễ chạm */
+        --qg-radius: 12px;
+    }
+    .abstractUncollapsed {
+        padding: 12px 14px;
+        font-size: 12.5px;
+    }
+    .leaflet-control-layers-expanded {
+        width: min(300px, calc(100vw - 24px));
+    }
+    .leaflet-popup-content {
+        font-size: 13px;
+    }
+    .pp-head {
+        padding: 12px 46px 11px 14px;
+    }
+    .pp-title {
+        font-size: 15px;
+    }
+    .pp-sec {
+        padding: 9px 14px 0;
+    }
+    .pp-group .pp-row {
+        padding: 6px 10px;
+    }
+    .pp-row--price .pp-v {
+        font-size: 15px;
+    }
+}
+
+/* Người dùng bật chế độ giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    .abstract,
+    .leaflet-bar a,
+    .leaflet-control-search .search-button,
+    #gcd-button-control,
+    .map-title .mt-chev {
+        transition: none;
+    }
+    .leaflet-control-layers-list {
+        scroll-behavior: auto;
+    }
+}
